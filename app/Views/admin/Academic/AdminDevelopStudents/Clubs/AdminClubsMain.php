@@ -72,6 +72,7 @@ $tchCfg = $getStatusConfig($teacherStatus);
                                         <span class="badge bg-warning text-dark px-2 py-1"><i class="bx bx-history me-1"></i>โหมดย้อนหลัง</span>
                                     <?php else: ?>
                                         <span class="badge bg-white text-success px-2 py-1 shadow-sm fw-bold"><i class="bx bx-check-circle me-1"></i>ภาคเรียนปัจจุบัน</span>
+                                        <span class="badge bg-white text-success px-2 py-1 shadow-sm fw-bold"><i class="bx bx-calendar-check me-1"></i>ชุมนุมเรียนตลอดปี</span>
                                     <?php endif; ?>
                                 </div>
                                 <p class="mb-0 text-white opacity-75 small">

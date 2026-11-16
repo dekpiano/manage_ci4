@@ -327,6 +327,25 @@ body:not(.modal-open) .modal-backdrop { display: none !important; pointer-events
 .select2-container { z-index: 1055; }
 .modal .select2-container { z-index: 1065 !important; }
 .modal .select2-dropdown { z-index: 1075 !important; }
+
+/* Flatpickr Thai BE theme styling */
+.flatpickr-calendar {
+    z-index: 99999 !important;
+    font-family: inherit;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+.flatpickr-calendar .flatpickr-current-month .numInput.cur-year {
+    font-weight: 700;
+}
+.flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange {
+    background: #15a362 !important;
+    border-color: #15a362 !important;
+}
+.flatpickr-time input:hover, .flatpickr-time .flatpickr-am-pm:hover, .flatpickr-time input:focus, .flatpickr-time .flatpickr-am-pm:focus {
+    background: #e8f5e9;
+}
 </style>
 
 <div class="container-xxl flex-grow-1 container-p-y">
@@ -357,14 +376,38 @@ body:not(.modal-open) .modal-backdrop { display: none !important; pointer-events
         }
         ksort($availableTerms);
         krsort($availableAcademicYears, SORT_NUMERIC);
-        $repeatStart = (is_object($repeatSetting) && !empty($repeatSetting->onoff_StartDate)) ? date('Y-m-d H:i:s', strtotime($repeatSetting->onoff_StartDate)) : '';
-        $repeatEnd = (is_object($repeatSetting) && !empty($repeatSetting->onoff_EndDate)) ? date('Y-m-d H:i:s', strtotime($repeatSetting->onoff_EndDate)) : '';
+        $repeatStart = '';
+        if (is_object($repeatSetting) && !empty($repeatSetting->onoff_StartDate) && !str_starts_with((string)$repeatSetting->onoff_StartDate, '0000')) {
+            $time = strtotime($repeatSetting->onoff_StartDate);
+            if ($time !== false) {
+                $y = (int)date('Y', $time);
+                if ($y > 2400) $y -= 543;
+                $repeatStart = $y . '-' . date('m-d H:i:s', $time);
+            }
+        }
+        $repeatEnd = '';
+        if (is_object($repeatSetting) && !empty($repeatSetting->onoff_EndDate) && !str_starts_with((string)$repeatSetting->onoff_EndDate, '0000')) {
+            $time = strtotime($repeatSetting->onoff_EndDate);
+            if ($time !== false) {
+                $y = (int)date('Y', $time);
+                if ($y > 2400) $y -= 543;
+                $repeatEnd = $y . '-' . date('m-d H:i:s', $time);
+            }
+        }
         $repeatStatusLabel = $repeatStatus === 'on' ? 'เปิดใช้งาน' : 'ปิดใช้งาน';
         $repeatTermLabel = $repeatTerm !== '' ? 'ภาคเรียนที่ ' . $repeatTerm : '-';
         $repeatYearLabel = $repeatAcademicYear !== '' ? $repeatAcademicYear : '-';
         $repeatDetailLabel = $repeatDetail !== '' ? $repeatDetail : '-';
-        $repeatStartLabel = $repeatStart !== '' ? date('d/m/', strtotime($repeatStart)) . (date('Y', strtotime($repeatStart)) + 543) . date(' H:i', strtotime($repeatStart)) : 'ไม่กำหนด';
-        $repeatEndLabel = $repeatEnd !== '' ? date('d/m/', strtotime($repeatEnd)) . (date('Y', strtotime($repeatEnd)) + 543) . date(' H:i', strtotime($repeatEnd)) : 'ไม่กำหนด';
+        $repeatStartLabel = 'ไม่กำหนด';
+        if ($repeatStart !== '') {
+            $time = strtotime($repeatStart);
+            $repeatStartLabel = date('d/m/', $time) . ((int)date('Y', $time) + 543) . date(' H:i', $time);
+        }
+        $repeatEndLabel = 'ไม่กำหนด';
+        if ($repeatEnd !== '') {
+            $time = strtotime($repeatEnd);
+            $repeatEndLabel = date('d/m/', $time) . ((int)date('Y', $time) + 543) . date(' H:i', $time);
+        }
     ?>
 
     <!-- Welcome Banner -->
@@ -886,12 +929,16 @@ body:not(.modal-open) .modal-backdrop { display: none !important; pointer-events
                         </select>
                     </div>
                     <div class="col-md-6">
-                        <label for="RepeatSettingStart" class="form-label fw-bold text-dark">วันที่เริ่มต้น (พ.ศ.)</label>
-                        <input type="text" id="RepeatSettingStart" class="form-control repeat-setting-datetime" placeholder="วัน/เดือน/ปี พ.ศ. เวลา" value="<?= esc($repeatStart) ?>">
+                        <label for="RepeatSettingStart" class="form-label fw-bold text-dark d-flex align-items-center">
+                            <i class="bx bx-calendar me-1 text-success"></i>วันที่เริ่มต้น (พ.ศ.)
+                        </label>
+                        <input type="text" id="RepeatSettingStart" class="form-control repeat-setting-datetime" placeholder="วัน/เดือน/ปี พ.ศ. เวลา" value="<?= esc($repeatStart) ?>" autocomplete="off">
                     </div>
                     <div class="col-md-6">
-                        <label for="RepeatSettingEnd" class="form-label fw-bold text-dark">วันที่สิ้นสุด (พ.ศ.)</label>
-                        <input type="text" id="RepeatSettingEnd" class="form-control repeat-setting-datetime" placeholder="วัน/เดือน/ปี พ.ศ. เวลา" value="<?= esc($repeatEnd) ?>">
+                        <label for="RepeatSettingEnd" class="form-label fw-bold text-dark d-flex align-items-center">
+                            <i class="bx bx-calendar me-1 text-danger"></i>วันที่สิ้นสุด (พ.ศ.)
+                        </label>
+                        <input type="text" id="RepeatSettingEnd" class="form-control repeat-setting-datetime" placeholder="วัน/เดือน/ปี พ.ศ. เวลา" value="<?= esc($repeatEnd) ?>" autocomplete="off">
                     </div>
                 </div>
                 <div class="alert alert-info mt-3 mb-0 py-2">
@@ -1044,52 +1091,142 @@ body:not(.modal-open) .modal-backdrop { display: none !important; pointer-events
 
 <?= $this->section('script') ?>
 <script>
-function updateRepeatCalendarYearToBE(instance) {
+// ===============================================================
+// THAI BUDDHIST ERA (พ.ศ.) FLATPICKR CALENDAR CONFIGURATION
+// ===============================================================
+function updateRepeatCalendarBE(instance) {
+    if (!instance || !instance.calendarContainer) return;
     setTimeout(function() {
-        var yearInput = instance.currentYearElement;
-        if (yearInput && instance.currentYear < 2400) {
-            yearInput.value = instance.currentYear + 543;
+        if (!instance.calendarContainer) return;
+        var yr = parseInt(instance.currentYear, 10);
+        if (yr > 2400) {
+            instance.currentYear = yr - 543;
+            yr = instance.currentYear;
         }
-    }, 0);
+
+        var yearInput = instance.calendarContainer.querySelector(".numInput.cur-year");
+        if (yearInput && yr < 2400) {
+            yearInput.value = yr + 543;
+        }
+
+        var yearDisplay = instance.calendarContainer.querySelector(".flatpickr-current-month .cur-year");
+        if (yearDisplay && yearDisplay.tagName !== "INPUT" && yr < 2400) {
+            yearDisplay.textContent = yr + 543;
+        }
+    }, 10);
 }
 
-if (typeof flatpickr !== 'undefined') {
-    flatpickr('.repeat-setting-datetime', {
-        enableTime: true,
-        time_24hr: true,
-        disableMobile: true,
-        allowInput: true,
-        altInput: true,
-        altFormat: 'd/m/Y H:i',
-        dateFormat: 'Y-m-d H:i:s',
-        locale: 'th',
-        formatDate: function(date, format) {
-            if (format === 'd/m/Y H:i') {
-                var day = String(date.getDate()).padStart(2, '0');
-                var month = String(date.getMonth() + 1).padStart(2, '0');
-                return day + '/' + month + '/' + (date.getFullYear() + 543) + ' ' +
-                    String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+function formatRepeatDateBE(date, format, locale) {
+    if (!date) return '';
+    var d = String(date.getDate()).padStart(2, '0');
+    var m = String(date.getMonth() + 1).padStart(2, '0');
+    var yAD = date.getFullYear();
+    if (yAD > 2400) yAD -= 543; // Ensure AD year
+    var yBE = yAD + 543;
+    var hh = String(date.getHours()).padStart(2, '0');
+    var mm = String(date.getMinutes()).padStart(2, '0');
+    var ss = String(date.getSeconds()).padStart(2, '0');
+
+    if (format === 'Y-m-d H:i:s') {
+        return yAD + '-' + m + '-' + d + ' ' + hh + ':' + mm + ':' + ss;
+    }
+    if (format === 'Y-m-d') {
+        return yAD + '-' + m + '-' + d;
+    }
+    // Return Thai Buddhist Era (พ.ศ.) for UI Display
+    if (format && (format.indexOf('H:i') !== -1 || format.indexOf('h:i') !== -1)) {
+        return d + '/' + m + '/' + yBE + ' ' + hh + ':' + mm;
+    }
+    return d + '/' + m + '/' + yBE;
+}
+
+function parseRepeatDate(dateStr, format) {
+    if (!dateStr) return null;
+    if (dateStr instanceof Date) return dateStr;
+    if (typeof dateStr !== 'string') return new Date(dateStr);
+    dateStr = dateStr.trim();
+    if (!dateStr || dateStr.startsWith('0000')) return null;
+
+    // Pattern 1: dd/mm/yyyy hh:mm(:ss)?
+    var mSlash = dateStr.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+    if (mSlash) {
+        var day = parseInt(mSlash[1], 10);
+        var month = parseInt(mSlash[2], 10) - 1;
+        var year = parseInt(mSlash[3], 10);
+        if (year > 2400) year -= 543;
+        var hh = mSlash[4] ? parseInt(mSlash[4], 10) : 0;
+        var mm = mSlash[5] ? parseInt(mSlash[5], 10) : 0;
+        var ss = mSlash[6] ? parseInt(mSlash[6], 10) : 0;
+        return new Date(year, month, day, hh, mm, ss);
+    }
+
+    // Pattern 2: yyyy-mm-dd hh:mm(:ss)?
+    var mDash = dateStr.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+    if (mDash) {
+        var year = parseInt(mDash[1], 10);
+        if (year > 2400) year -= 543;
+        var month = parseInt(mDash[2], 10) - 1;
+        var day = parseInt(mDash[3], 10);
+        var hh = mDash[4] ? parseInt(mDash[4], 10) : 0;
+        var mm = mDash[5] ? parseInt(mDash[5], 10) : 0;
+        var ss = mDash[6] ? parseInt(mDash[6], 10) : 0;
+        return new Date(year, month, day, hh, mm, ss);
+    }
+
+    var timestamp = Date.parse(dateStr);
+    if (!isNaN(timestamp)) {
+        var d = new Date(timestamp);
+        if (d.getFullYear() > 2400) {
+            d.setFullYear(d.getFullYear() - 543);
+        }
+        return d;
+    }
+    return null;
+}
+
+function initRepeatSettingsDatepickers() {
+    if (typeof flatpickr === 'undefined') return;
+
+    $('.repeat-setting-datetime').each(function() {
+        var $input = $(this);
+        if (this._flatpickr) {
+            this._flatpickr.destroy();
+        }
+
+        var rawVal = ($input.val() || '').trim();
+        var defaultDate = rawVal ? parseRepeatDate(rawVal) : null;
+
+        flatpickr(this, {
+            enableTime: true,
+            time_24hr: true,
+            disableMobile: true,
+            allowInput: true,
+            altInput: true,
+            altFormat: 'd/m/Y H:i',
+            dateFormat: 'Y-m-d H:i:s',
+            static: true,
+            monthSelectorType: 'static',
+            defaultDate: defaultDate,
+            locale: 'th',
+            formatDate: formatRepeatDateBE,
+            parseDate: parseRepeatDate,
+            onReady: function(s, d, inst) { updateRepeatCalendarBE(inst); },
+            onOpen: function(s, d, inst) { updateRepeatCalendarBE(inst); },
+            onMonthChange: function(s, d, inst) {
+                if (inst.currentYear > 2400) inst.currentYear -= 543;
+                updateRepeatCalendarBE(inst);
+            },
+            onYearChange: function(s, d, inst) {
+                if (inst.currentYear > 2400) inst.currentYear -= 543;
+                updateRepeatCalendarBE(inst);
             }
-            return flatpickr.formatDate(date, format);
-        },
-        parseDate: function(value, format) {
-            if (format === 'd/m/Y H:i' && value && value.indexOf('/') !== -1) {
-                var match = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})$/);
-                if (match) {
-                    return new Date(Number(match[3]) - 543, Number(match[2]) - 1, Number(match[1]), Number(match[4]), Number(match[5]));
-                }
-            }
-            return flatpickr.parseDate(value, format);
-        },
-        onReady: function(_, __, instance) { updateRepeatCalendarYearToBE(instance); },
-        onOpen: function(_, __, instance) { updateRepeatCalendarYearToBE(instance); },
-        onMonthChange: function(_, __, instance) { updateRepeatCalendarYearToBE(instance); },
-        onYearChange: function(_, __, instance) { updateRepeatCalendarYearToBE(instance); }
+        });
     });
 }
 
 // Initialize Select2 in Repeat Settings Modal
 $('#repeatSettingsModal').on('shown.bs.modal', function() {
+    initRepeatSettingsDatepickers();
     if ($.fn.select2) {
         $('#RepeatSettingStatus, #RepeatSettingTerm, #RepeatSettingYear, #RepeatSettingAttempt').select2({
             theme: 'bootstrap-5',
@@ -1097,6 +1234,10 @@ $('#repeatSettingsModal').on('shown.bs.modal', function() {
             width: '100%'
         });
     }
+});
+
+$(document).ready(function() {
+    initRepeatSettingsDatepickers();
 });
 
 // Backdrop Safeguard per rules

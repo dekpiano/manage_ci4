@@ -10,7 +10,7 @@
             </div>
             <div class="modal-body">
                 <div class="text-center mb-4">
-                    <p class="text-muted">จัดการการเปิด/ปิด และกำหนดช่วงเวลาการลงทะเบียนของนักเรียน</p>
+                    <p class="text-muted">จัดการการเปิด/ปิด และกำหนดช่วงเวลาการลงทะเบียนของนักเรียน (เลือกชุมนุมปีการศึกษาละ 1 ครั้ง)</p>
                     <div class="form-check form-switch d-flex justify-content-center align-items-center">
                         <input class="form-check-input club-onoff-toggle me-3" type="checkbox" id="student-toggle" 
                                data-target="student" style="width: 3rem; height: 1.5rem;"

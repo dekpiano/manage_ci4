@@ -226,40 +226,74 @@ class ConAdminDevelopStudents extends BaseController
         }
         $data['YearAll'] = $yearAllFromDB;
 
-        // ชื่อตารางชุมนุม
-        $data['TotalClubs'] = $this->db->table('tb_clubs')
-                                    ->where('club_year', $activeYear)
-                                    ->where('club_trem', $activeTerm)
-                                    ->get()->getResult();
+        // ชื่อตารางชุมนุม (ระบบชุมนุมประจำปีการศึกษา)
+        $clubQuery = $this->db->table('tb_clubs')->where('club_year', $activeYear);
+        if ($activeTerm && $activeTerm !== 'all') {
+            $clubQuery->groupStart()
+                      ->where('club_trem', $activeTerm)
+                      ->orWhere('club_trem', 'ALL')
+                      ->orWhere('club_trem', '1')
+                      ->orWhere('club_trem IS NULL')
+                      ->orWhere('club_trem', '')
+                      ->groupEnd();
+        }
+        $data['TotalClubs'] = $clubQuery->get()->getResult();
+
         // จำนวนนักเรียนลงทะเบียน
-        $data['TotalStudent'] = $this->db->table('tb_club_members')
+        $studentQuery = $this->db->table('tb_club_members')
                                         ->select('COUNT(tb_club_members.member_student_id) AS StudentAll')
                                         ->join('tb_clubs', 'tb_club_members.member_club_id = tb_clubs.club_id')
                                         ->join('tb_students', 'tb_club_members.member_student_id = tb_students.StudentID')
                                         ->where('tb_clubs.club_year', $activeYear)
-                                        ->where('tb_clubs.club_trem', $activeTerm)
                                         ->where('tb_club_members.member_status', 'active')
-                                        ->where('tb_students.StudentStatus', '1/ปกติ')
-                                        ->get()->getResult();
+                                        ->where('tb_students.StudentStatus', '1/ปกติ');
+        if ($activeTerm && $activeTerm !== 'all') {
+            $studentQuery->groupStart()
+                         ->where('tb_clubs.club_trem', $activeTerm)
+                         ->orWhere('tb_clubs.club_trem', 'ALL')
+                         ->orWhere('tb_clubs.club_trem', '1')
+                         ->orWhere('tb_clubs.club_trem IS NULL')
+                         ->orWhere('tb_clubs.club_trem', '')
+                         ->groupEnd();
+        }
+        $data['TotalStudent'] = $studentQuery->get()->getResult();
+
         // นับจำนวนครู
-        $data['TotalTeacher'] = $this->db->table('tb_clubs')
+        $teacherQuery = $this->db->table('tb_clubs')
                                         ->select("SUM(LENGTH(club_faculty_advisor) - LENGTH(REPLACE(club_faculty_advisor, '|', '')) + 1) AS total_advisors")
-                                        ->where('club_year', $activeYear)
-                                        ->where('club_trem', $activeTerm)
-                                        ->get()->getResult();
+                                        ->where('club_year', $activeYear);
+        if ($activeTerm && $activeTerm !== 'all') {
+            $teacherQuery->groupStart()
+                         ->where('club_trem', $activeTerm)
+                         ->orWhere('club_trem', 'ALL')
+                         ->orWhere('club_trem', '1')
+                         ->orWhere('club_trem IS NULL')
+                         ->orWhere('club_trem', '')
+                         ->groupEnd();
+        }
+        $data['TotalTeacher'] = $teacherQuery->get()->getResult();
+
         // ชุมนุมยอดนิยม
-        $data['ClubPopula'] = $this->db->table('tb_clubs')
+        $populaQuery = $this->db->table('tb_clubs')
                                     ->select('
                                         tb_clubs.club_id,
                                         tb_clubs.club_name,
                                         COUNT(tb_club_members.member_student_id) AS total_members
                                     ')
                                     ->join('tb_club_members', 'tb_club_members.member_club_id = tb_clubs.club_id AND tb_club_members.member_status = "active"', 'left')
-                                    ->where('tb_clubs.club_year', $activeYear)
-                                    ->where('tb_clubs.club_trem', $activeTerm)
-                                    ->groupBy('tb_clubs.club_id')
-                                    ->orderBy('total_members', 'DESC')
-                                    ->limit(1)->get()->getRow();
+                                    ->where('tb_clubs.club_year', $activeYear);
+        if ($activeTerm && $activeTerm !== 'all') {
+            $populaQuery->groupStart()
+                        ->where('tb_clubs.club_trem', $activeTerm)
+                        ->orWhere('tb_clubs.club_trem', 'ALL')
+                        ->orWhere('tb_clubs.club_trem', '1')
+                        ->orWhere('tb_clubs.club_trem IS NULL')
+                        ->orWhere('tb_clubs.club_trem', '')
+                        ->groupEnd();
+        }
+        $data['ClubPopula'] = $populaQuery->groupBy('tb_clubs.club_id')
+                                          ->orderBy('total_members', 'DESC')
+                                          ->limit(1)->get()->getRow();
 
         
         echo view('admin/Academic/AdminDevelopStudents/Clubs/AdminClubsMain', $data);
@@ -350,15 +384,27 @@ class ConAdminDevelopStudents extends BaseController
     {
         $year = urldecode($this->request->getGet('year')); // รับค่าปีการศึกษาจาก AJAX
         $ExYear = explode("/", $year);
-        $clubs = $this->db->table('skjacth_academic.tb_clubs')
+        $targetYear = !empty($ExYear[1]) ? $ExYear[1] : $ExYear[0];
+        $targetTerm = !empty($ExYear[1]) ? $ExYear[0] : null;
+
+        $builder = $this->db->table('skjacth_academic.tb_clubs')
                         ->select('skjacth_academic.tb_clubs.*,
                             (SELECT COUNT(*) FROM skjacth_academic.tb_club_members WHERE skjacth_academic.tb_club_members.member_club_id = skjacth_academic.tb_clubs.club_id AND skjacth_academic.tb_club_members.member_status = "active") as member_count,
                             GROUP_CONCAT(CONCAT(skjacth_personnel.tb_personnel.pers_prefix,skjacth_personnel.tb_personnel.pers_firstname," ",skjacth_personnel.tb_personnel.pers_lastname) SEPARATOR ", ") as advisor_names') // Explicitly reference DBpersonnel table
                         ->join($this->DBpersonnel->database . '.tb_personnel', 'FIND_IN_SET(' . $this->DBpersonnel->database . '.tb_personnel.pers_id , REPLACE(club_faculty_advisor, "|", ",")) > 0', 'LEFT') // Use the class property for DBpersonnel
-                        ->where('club_year', @$ExYear[1])
-                        ->where('club_trem', @$ExYear[0])
-                        ->groupBy('club_id')
-                        ->get()->getResult();
+                        ->where('club_year', $targetYear);
+
+        if ($targetTerm && $targetTerm !== 'all') {
+            $builder->groupStart()
+                    ->where('club_trem', $targetTerm)
+                    ->orWhere('club_trem', 'ALL')
+                    ->orWhere('club_trem', '1') // ชุมนุมที่สร้างต้นปีให้แสดงตลอดปี
+                    ->orWhere('club_trem IS NULL')
+                    ->orWhere('club_trem', '')
+                    ->groupEnd();
+        }
+
+        $clubs = $builder->groupBy('club_id')->get()->getResult();
 
         $countClub = 0;
         $countScout = 0;
@@ -391,7 +437,7 @@ class ConAdminDevelopStudents extends BaseController
         $rules = [
             'club_name' => 'required|min_length[3]|max_length[255]',
             'club_year' => 'required|numeric|exact_length[4]',
-            'club_trem' => 'required|numeric|in_list[1,2]',
+            'club_trem' => 'permit_empty|in_list[1,2,ALL]',
             'club_max_participants' => 'required|numeric|greater_than[0]',
             'club_level' => 'required',
             'advisors' => 'required', // Will be checked after json_decode
@@ -409,12 +455,15 @@ class ConAdminDevelopStudents extends BaseController
         $d_est = new \DateTime();
         $date_est = $d_est->format('Y-m-d');
         
+        $postTrem = $this->request->getPost('club_trem');
+        $clubTrem = (!empty($postTrem) && in_array($postTrem, ['1', '2', 'ALL'])) ? $postTrem : '1';
+
         $data = [
             'club_name'             => $this->request->getPost('club_name'),
             'club_description'      => $this->request->getPost('club_description'),
             'club_faculty_advisor'  => implode('|', $advisors),
             'club_year'             => $this->request->getPost('club_year'),
-            'club_trem'             => $this->request->getPost('club_trem'),
+            'club_trem'             => $clubTrem,
             'club_max_participants' => $this->request->getPost('club_max_participants'),
             'club_level'            => $this->request->getPost('club_level'),
             'club_status'           => 'open',
@@ -455,7 +504,7 @@ class ConAdminDevelopStudents extends BaseController
             'club_id' => 'required|numeric', // Ensure club_id is present for update
             'club_name' => 'required|min_length[3]|max_length[255]',
             'club_year' => 'required|numeric|exact_length[4]',
-            'club_trem' => 'required|numeric|in_list[1,2]',
+            'club_trem' => 'permit_empty|in_list[1,2,ALL]',
             'club_max_participants' => 'required|numeric|greater_than[0]',
             'club_level' => 'required',
             'advisors' => 'required', // Will be checked after json_decode
@@ -474,12 +523,15 @@ class ConAdminDevelopStudents extends BaseController
             return $this->response->setJSON(['status' => 'error', 'message' => ['advisors' => 'กรุณาเลือกครูที่ปรึกษาอย่างน้อยหนึ่งคน']]);
         }
 
+        $postTrem = $this->request->getPost('club_trem');
+        $clubTrem = (!empty($postTrem) && in_array($postTrem, ['1', '2', 'ALL'])) ? $postTrem : '1';
+
         $data = [
             'club_name'             => $this->request->getPost('club_name'),
             'club_description'      => $this->request->getPost('club_description'),
             'club_faculty_advisor'  => implode('|', $advisors),
             'club_year'             => $this->request->getPost('club_year'),
-            'club_trem'             => $this->request->getPost('club_trem'),
+            'club_trem'             => $clubTrem,
             'club_max_participants' => $this->request->getPost('club_max_participants'),
             'club_level'            => $this->request->getPost('club_level'),
         ];
@@ -602,7 +654,6 @@ class ConAdminDevelopStudents extends BaseController
             $sameTermClubs = $this->db->table('tb_clubs')
                                      ->select('club_id, club_name')
                                      ->where('club_year', $club->club_year)
-                                     ->where('club_trem', $club->club_trem)
                                      ->get()->getResultArray();
             foreach ($sameTermClubs as $c) {
                 $cid = (int)$c['club_id'];
@@ -824,7 +875,6 @@ class ConAdminDevelopStudents extends BaseController
                 $sameTermClubs = $this->db->table('tb_clubs')
                     ->select('club_id, club_name')
                     ->where('club_year', $currentClub->club_year)
-                    ->where('club_trem', $currentClub->club_trem)
                     ->get()->getResultArray();
 
                 $targetConflictingClubIds = [];
@@ -999,7 +1049,7 @@ class ConAdminDevelopStudents extends BaseController
                             ->join('tb_club_members', 'tb_club_members.member_student_id = tb_students.StudentID 
                                 AND tb_club_members.member_status = "active" 
                                 AND tb_club_members.member_club_id IN (
-                                    SELECT club_id FROM tb_clubs WHERE club_year = '.$this->db->escape($activeYear).' AND club_trem = '.$this->db->escape($activeTerm).'
+                                    SELECT club_id FROM tb_clubs WHERE club_year = '.$this->db->escape($activeYear).'
                                 )', 'left', false)
                             ->join('tb_clubs', 'tb_club_members.member_club_id = tb_clubs.club_id', 'left');
             
@@ -1336,12 +1386,19 @@ class ConAdminDevelopStudents extends BaseController
         $data['currentTerm'] = $activeConfig->c_onoff_term ?? get_selected_term_only();
 
         // ดึงรายชื่อชุมนุมทั้งหมดของปี/เทอมปัจจุบัน (ชุมนุมทั่วไป)
-        $allClubs = $this->db->table('tb_clubs')
+        $clubQuery = $this->db->table('tb_clubs')
             ->select('club_id, club_name')
-            ->where('club_year', $data['currentYear'])
-            ->where('club_trem', $data['currentTerm'])
-            ->orderBy('club_name', 'ASC')
-            ->get()->getResult();
+            ->where('club_year', $data['currentYear']);
+        if ($data['currentTerm'] && $data['currentTerm'] !== 'all') {
+            $clubQuery->groupStart()
+                      ->where('club_trem', $data['currentTerm'])
+                      ->orWhere('club_trem', 'ALL')
+                      ->orWhere('club_trem', '1')
+                      ->orWhere('club_trem IS NULL')
+                      ->orWhere('club_trem', '')
+                      ->groupEnd();
+        }
+        $allClubs = $clubQuery->orderBy('club_name', 'ASC')->get()->getResult();
 
         $data['Clubs'] = array_values(array_filter($allClubs, function($c) {
             return !$this->isScoutClub($c->club_name);
@@ -1377,12 +1434,19 @@ class ConAdminDevelopStudents extends BaseController
         $data['currentTerm'] = $activeConfig->c_onoff_term ?? get_selected_term_only();
 
         // ดึงเฉพาะกิจกรรมลูกเสือ-เนตรนารีของปี/เทอมปัจจุบัน
-        $allClubs = $this->db->table('tb_clubs')
+        $scoutQuery = $this->db->table('tb_clubs')
             ->select('club_id, club_name')
-            ->where('club_year', $data['currentYear'])
-            ->where('club_trem', $data['currentTerm'])
-            ->orderBy('club_name', 'ASC')
-            ->get()->getResult();
+            ->where('club_year', $data['currentYear']);
+        if ($data['currentTerm'] && $data['currentTerm'] !== 'all') {
+            $scoutQuery->groupStart()
+                       ->where('club_trem', $data['currentTerm'])
+                       ->orWhere('club_trem', 'ALL')
+                       ->orWhere('club_trem', '1')
+                       ->orWhere('club_trem IS NULL')
+                       ->orWhere('club_trem', '')
+                       ->groupEnd();
+        }
+        $allClubs = $scoutQuery->orderBy('club_name', 'ASC')->get()->getResult();
 
         $data['Clubs'] = array_values(array_filter($allClubs, function($c) {
             return $this->isScoutClub($c->club_name);
@@ -1428,8 +1492,17 @@ class ConAdminDevelopStudents extends BaseController
 
         $builder = $this->db->table('tb_clubs')
             ->select('club_id, club_name')
-            ->where('club_year', $year)
-            ->where('club_trem', $term);
+            ->where('club_year', $year);
+
+        if ($term && $term !== 'all') {
+            $builder->groupStart()
+                    ->where('club_trem', $term)
+                    ->orWhere('club_trem', 'ALL')
+                    ->orWhere('club_trem', '1')
+                    ->orWhere('club_trem IS NULL')
+                    ->orWhere('club_trem', '')
+                    ->groupEnd();
+        }
 
         $this->applyActivityTypeFilter($builder, $activityType, 'club_name');
 
@@ -1468,8 +1541,17 @@ class ConAdminDevelopStudents extends BaseController
                 ->join('tb_students AS s', 's.StudentID = m.member_student_id', 'left')
                 ->join('tb_clubs AS c', 'c.club_id = m.member_club_id', 'left')
                 ->where('c.club_year', $year)
-                ->where('c.club_trem', $term)
                 ->where('m.member_status', 'active');
+
+            if ($term && $term !== 'all') {
+                $builder->groupStart()
+                        ->where('c.club_trem', $term)
+                        ->orWhere('c.club_trem', 'ALL')
+                        ->orWhere('c.club_trem', '1')
+                        ->orWhere('c.club_trem IS NULL')
+                        ->orWhere('c.club_trem', '')
+                        ->groupEnd();
+            }
 
             if ($clubId && $clubId !== 'all') {
                 $builder->where('m.member_club_id', $clubId);
@@ -1506,8 +1588,17 @@ class ConAdminDevelopStudents extends BaseController
             $progQuery = $this->db->table('tb_club_student_progress AS p')
                 ->select('p.student_id, p.club_id, p.status')
                 ->join('tb_clubs AS c', 'c.club_id = p.club_id')
-                ->where('c.club_year', $year)
-                ->where('c.club_trem', $term);
+                ->where('c.club_year', $year);
+
+            if ($term && $term !== 'all') {
+                $progQuery->groupStart()
+                          ->where('c.club_trem', $term)
+                          ->orWhere('c.club_trem', 'ALL')
+                          ->orWhere('c.club_trem', '1')
+                          ->orWhere('c.club_trem IS NULL')
+                          ->orWhere('c.club_trem', '')
+                          ->groupEnd();
+            }
             if ($clubId && $clubId !== 'all') {
                 $progQuery->where('p.club_id', $clubId);
             }
@@ -1648,8 +1739,17 @@ class ConAdminDevelopStudents extends BaseController
                 ->join('tb_students AS s', 'CAST(s.StudentID AS UNSIGNED) = m.member_student_id', 'left')
                 ->join('tb_clubs AS c', 'c.club_id = m.member_club_id', 'left')
                 ->where('c.club_year', $year)
-                ->where('c.club_trem', $term)
                 ->where('m.member_status', 'active');
+
+            if ($term && $term !== 'all') {
+                $memberBuilder->groupStart()
+                              ->where('c.club_trem', $term)
+                              ->orWhere('c.club_trem', 'ALL')
+                              ->orWhere('c.club_trem', '1')
+                              ->orWhere('c.club_trem IS NULL')
+                              ->orWhere('c.club_trem', '')
+                              ->groupEnd();
+            }
 
             if ($clubId && $clubId !== 'all') {
                 $memberBuilder->where('m.member_club_id', $clubId);

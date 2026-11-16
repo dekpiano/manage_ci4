@@ -531,11 +531,11 @@
                         <div class="col-6">
                             <div class="form-floating">
                                 <select class="form-select" id="club_trem" name="club_trem" required>
-                                    <option value="" disabled>เลือกภาคเรียน</option>
-                                    <option value="1" <?= (get_selected_term_only() == '1') ? 'selected' : '' ?>>1</option>
-                                    <option value="2" <?= (get_selected_term_only() == '2') ? 'selected' : '' ?>>2</option>
+                                    <option value="1" selected>ตลอดทั้งปีการศึกษา</option>
+                                    <option value="1">ภาคเรียนที่ 1</option>
+                                    <option value="2">ภาคเรียนที่ 2</option>
                                 </select>
-                                <label for="club_trem">ภาคเรียน (เทอม)</label>
+                                <label for="club_trem">ระยะเวลา / ภาคเรียน</label>
                             </div>
                         </div>
                     </div>
@@ -1046,7 +1046,7 @@ $(document).ready(function() {
             {
                 data: null,
                 render: function(data, type, row) {
-                    return `<span class="badge bg-label-secondary">${row.club_trem}/${row.club_year}</span>`;
+                    return `<span class="badge bg-label-success"><i class="bx bx-calendar me-1"></i>${row.club_year} <small class="text-muted">(ทั้งปี)</small></span>`;
                 }
             },
             {
