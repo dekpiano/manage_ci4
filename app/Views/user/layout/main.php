@@ -235,10 +235,6 @@
                     </div>
                     <!-- / Content -->
 
-                    <!-- Footer -->
-                    <?= $this->include('user/layout/_partials/footer') ?>
-                    <!-- / Footer -->
-
                     <div class="content-backdrop fade"></div>
                 </div>
                 <!-- Content wrapper -->

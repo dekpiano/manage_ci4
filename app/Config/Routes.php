@@ -41,6 +41,7 @@ use App\Controllers\Session;
  * @var RouteCollection $routes
  */
 $routes->get('/', [Welcome::class, 'index']);
+$routes->get('Admin/Acade/GradeHistory', [\App\Controllers\Admin\Academic\ConGradeHistory::class, 'index']);
 $routes->get('welcome', [Welcome::class, 'index']);
 $routes->get('debug-db', 'Admin\Academic\ConDebug::index');
 $routes->group('diagnostic/register-class', function($routes) {

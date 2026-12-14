@@ -218,7 +218,7 @@ class ConAdminEvaluateEditGrade extends BaseController
                 ];
             }
 
-            echo $this->db->table('tb_register')->where($key)->update($data);
+            echo \App\Libraries\GradeAudit::update($this->db, $key, $data, session()->get('login_id'));
         }
     }
 }

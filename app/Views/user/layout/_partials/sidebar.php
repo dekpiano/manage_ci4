@@ -66,4 +66,9 @@
                         </a>
                     </li>
                 </ul>
+                <div class="text-center small py-3 px-2 mt-auto" style="flex-shrink: 0; border-top: 1px solid rgba(21, 163, 98, 0.2); background: #c5eada;">
+                    <a href="<?= base_url('Auth/login') ?>" class="btn btn-primary btn-sm d-block mb-2">สำหรับเจ้าหน้าที่เข้าสู่ระบบ</a>
+                    &copy; <?= date('Y') ?> ผู้สร้างระบบ
+                    <a href="https://erc.nsnpao.go.th/itsupport/portfolio" target="_blank" rel="noopener noreferrer" class="fw-bold" style="color: #0d6d41;">Dekpiano</a>
+                </div>
             </aside>

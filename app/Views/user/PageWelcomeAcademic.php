@@ -120,15 +120,55 @@
     <?php endif; ?>
 </script>
 
-<!-- SVG Wave Decoration -->
-<div class="footer-wave">
-    <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
-        <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V0C49.1,15.46,108,30.2,170,38.12,235.59,46.24,271.32,58.33,321.39,56.44Z" class="shape-fill"></path>
+<!-- Academic illustration at the bottom of the home page -->
+<div class="academic-footer-art">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 190" role="img" aria-label="ภาพหนังสือเปิด หมวกครุย และดินสอ สื่อถึงงานวิชาการ">
+        <defs>
+            <linearGradient id="academic-book" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#e8f5e9"/>
+                <stop offset="1" stop-color="#abdd93"/>
+            </linearGradient>
+        </defs>
+        <path d="M0 113C180 71 327 135 480 114S789 83 1200 122V190H0Z" fill="#15a362" opacity=".12"/>
+        <path d="M0 151C210 123 365 171 600 145S975 126 1200 155V190H0Z" fill="#15a362" opacity=".09"/>
+        <g transform="translate(280 0)">
+        <ellipse cx="320" cy="172" rx="256" ry="12" fill="#15a362" opacity=".12"/>
+        <path d="M320 68c-44-24-98-27-150-14v92c56-12 108-7 150 18 42-25 94-30 150-18V54c-52-13-106-10-150 14Z" fill="#fff" stroke="#0d6d41" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M320 68c-44-24-98-27-150-14v92c56-12 108-7 150 18V68Z" fill="url(#academic-book)"/>
+        <path d="M320 68v96M193 77c36-5 69 0 99 14M193 96c36-5 69 0 99 14M347 91c30-14 63-19 100-14M347 110c30-14 63-19 100-14" fill="none" stroke="#0d6d41" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+        <path d="m320 13-68 28 68 28 68-28-68-28Z" fill="#0d6d41"/>
+        <path d="M281 55v17c25 15 53 15 78 0V55" fill="#15a362" stroke="#0d6d41" stroke-width="3"/>
+        <path d="M388 41v35" fill="none" stroke="#0d6d41" stroke-width="3"/>
+        <circle cx="388" cy="79" r="5" fill="#f2b84b"/>
+        <path d="m91 120 17-48 14 5-17 48-21 17 7-22Z" fill="#f2b84b" stroke="#0d6d41" stroke-width="3" stroke-linejoin="round"/>
+        <path d="m91 120 14 5-21 17 7-22Z" fill="#fff" stroke="#0d6d41" stroke-width="3"/>
+        <path d="M518 139V91M540 139V73M562 139V105" stroke="#15a362" stroke-width="12" stroke-linecap="round"/>
+        <path d="M501 146h81" stroke="#0d6d41" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="145" cy="36" r="5" fill="#f2b84b"/>
+        <circle cx="490" cy="32" r="5" fill="#15a362"/>
+        <path d="M522 39v18M513 48h18M126 46v14M119 53h14" stroke="#0d6d41" stroke-width="3" stroke-linecap="round"/>
+        </g>
     </svg>
 </div>
 
 <style>
     .ls-1 { letter-spacing: 0.1rem; }
+    .content-wrapper > .container-xxl {
+        display: flex;
+        flex-direction: column;
+    }
+    .academic-footer-art {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        margin: auto 0 -1.5rem;
+        padding: 0;
+    }
+    .academic-footer-art svg {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
     
     html, body {
         background-color: #f4fbf8 !important;
@@ -192,30 +232,6 @@
         transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
-    /* Wave Decoration */
-    .footer-wave {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        overflow: hidden;
-        line-height: 0;
-        transform: rotate(180deg);
-        z-index: 0; /* Changed from -1 to 0 */
-        pointer-events: none;
-    }
-
-    .footer-wave svg {
-        position: relative;
-        display: block;
-        width: calc(160% + 1.3px);
-        height: 200px;
-    }
-
-    .footer-wave .shape-fill {
-        fill: #15a36215; /* Increased opacity from 08 to 15 */
-    }
-
     @media (max-width: 576px) {
         .sys-card {
             padding: 1.5rem 1rem !important;
@@ -226,9 +242,6 @@
         .sys-icon {
             width: 60px;
             height: 60px;
-        }
-        .footer-wave svg {
-            height: 100px;
         }
     }
 </style>

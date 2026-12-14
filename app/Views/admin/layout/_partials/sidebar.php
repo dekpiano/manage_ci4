@@ -128,6 +128,22 @@
         border-left: 3px solid var(--sidebar-primary);
         line-height: 1;
     }
+
+    .sidebar-credit {
+        flex-shrink: 0;
+        padding: 0.85rem 1rem;
+        border-top: 1px solid #e7ece9;
+        background: var(--sidebar-bg);
+        color: var(--sidebar-text);
+        font-size: 0.8rem;
+        text-align: center;
+    }
+
+    .sidebar-credit a {
+        color: var(--sidebar-primary);
+        font-weight: 700;
+        text-decoration: none;
+    }
 </style>
 
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
@@ -586,10 +602,16 @@
         <!-- สำรองข้อมูล (Superadmin Only) -->
         <?php 
         $db = \Config\Database::connect();
-        $check_super = $db->table('tb_admin_rloes')->where('admin_rloes_userid', session('login_id'))->get()->getRow();
+        $check_super = $db->table('tb_admin_rloes')->where('admin_rloes_userid', session('login_id'))->where('admin_rloes_status', 'superadmin')->get()->getRow();
         if (@$check_super->admin_rloes_status === 'superadmin'): ?>
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">Advanced System Management</span>
+        </li>
+        <li class="menu-item">
+            <a href="<?= base_url('Admin/Acade/GradeHistory'); ?>" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-history"></i>
+                <div>ประวัติผลการเรียน</div>
+            </a>
         </li>
         <li class="menu-item <?= ($s1 == 'admin' && $s3 == 'backup' ? 'active' : '') ?>">
             <a href="<?=base_url('admin/academic/backup');?>" class="menu-link">
@@ -605,4 +627,7 @@
         </li>
         <?php endif; ?>
     </ul>
+    <div class="sidebar-credit">
+        &copy; <?= date('Y') ?> ผู้สร้างระบบ <a href="https://erc.nsnpao.go.th/itsupport/portfolio" target="_blank" rel="noopener noreferrer">Dekpiano</a>
+    </div>
 </aside>

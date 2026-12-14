@@ -188,7 +188,7 @@ class ConAdminSaveScore extends BaseController
                 $data = array('Score100' => $currentScore100,'Grade'  => $Grade,'StudyTime' => (!empty($study_time[$num]) ? $study_time[$num] : 0),'Grade_Type'=> !empty($checkOnOff[5]->onoff_detail) ? $checkOnOff[5]->onoff_detail : '','Grade_UpdateTime'=>date('Y-m-d H:i:s'));
             }
             
-          echo $this->db->table('tb_register')->update($data,$key);
+          echo \App\Libraries\GradeAudit::update($this->db, $key, $data, session()->get('login_id'));
         }
 
     }
@@ -291,7 +291,7 @@ class ConAdminSaveScore extends BaseController
                     // If Grade_Type needs to be updated based on new score/grade, add logic here
                     // e.g., if Grade becomes '0' or 'ร', Grade_Type might change
 
-                    $updated = $this->db->table('tb_register')->update($data, $key);
+                    $updated = \App\Libraries\GradeAudit::update($this->db, $key, $data, session()->get('login_id'));
 
                     if ($updated) {
                         return $this->response->setJSON(['status' => 'success', 'message' => 'Score updated successfully.', 'new_grade' => $Grade]);

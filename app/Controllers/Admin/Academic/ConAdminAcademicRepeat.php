@@ -260,7 +260,7 @@ class ConAdminAcademicRepeat extends BaseController
                 ];
             }
 
-            echo $this->db->table('tb_register')->where($key)->update($data);
+            echo \App\Libraries\GradeAudit::update($this->db, $key, $data, session()->get('login_id'));
         }
     }
 
@@ -370,7 +370,7 @@ class ConAdminAcademicRepeat extends BaseController
                     // If Grade_Type needs to be updated based on new score/grade, add logic here
                     // e.g., if Grade becomes '0' or 'ร', Grade_Type might change
 
-                    $updated = $this->db->table('tb_register')->update($data, $key);
+                    $updated = \App\Libraries\GradeAudit::update($this->db, $key, $data, session()->get('login_id'));
 
                     if ($updated) {
                         return $this->response->setJSON(['status' => 'success', 'message' => 'Score updated successfully.', 'new_grade' => $Grade]);
